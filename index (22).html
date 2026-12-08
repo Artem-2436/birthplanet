@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060d">
+<title>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 LifeClock — Vinget</title>
+<style>
+:root{
+  --bg:#05060d;
+  --gold:#f5c451;
+  --gold2:#ffdf8a;
+  --blue:#38bdf8;
+  --blue2:#4f8bff;
+  --text:#eef2ff;
+  --muted:#9aa4c2;
+  --glass:rgba(255,255,255,.055);
+  --glass-b:rgba(255,255,255,.13);
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(900px 600px at 10% -10%,rgba(56,189,248,.16),transparent 60%),
+    radial-gradient(800px 600px at 100% 10%,rgba(245,196,81,.10),transparent 60%),
+    radial-gradient(900px 700px at 50% 120%,rgba(79,139,255,.14),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:14px 12px 40px}
+.glass{
+  background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
+  border:1px solid var(--glass-b);
+  border-radius:var(--r);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);
+  backdrop-filter:blur(26px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.03),0 18px 50px rgba(0,0,0,.55);
+  position:relative;min-width:0;
+}
+.glass::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.10),transparent 35%);opacity:.55;
+}
+header{text-align:center;padding:18px 12px 6px}
+.logo{
+  font-size:clamp(22px,7vw,34px);font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(90deg,var(--gold2),var(--gold) 40%,var(--blue) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(245,196,81,.25));
+}
+.sub{margin-top:4px;color:var(--muted);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.sub b{color:var(--gold);font-weight:600}
+section{margin-top:14px}
+h2{
+  font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;
+  margin:0 4px 10px;display:flex;align-items:center;gap:8px
+}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(245,196,81,.5),transparent)}
+.pad{padding:14px}
+
+/* profiles */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{
+  appearance:none;border:1px solid var(--glass-b);background:rgba(255,255,255,.06);color:var(--text);
+  padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;
+  transition:.2s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.chip.active{
+  background:linear-gradient(135deg,rgba(245,196,81,.3),rgba(56,189,248,.25));
+  border-color:rgba(245,196,81,.7);box-shadow:0 0 18px rgba(245,196,81,.25)
+}
+.chip.add{color:var(--blue);border-style:dashed}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted);letter-spacing:.5px}
+input{
+  width:100%;min-width:0;padding:12px;border-radius:14px;border:1px solid var(--glass-b);
+  background:rgba(0,0,0,.35);color:var(--text);font-size:16px;font-family:inherit;outline:none;
+  color-scheme:dark;transition:.2s
+}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{
+  appearance:none;border:1px solid var(--glass-b);color:var(--text);cursor:pointer;
+  padding:12px 16px;border-radius:14px;font-size:14px;font-weight:700;font-family:inherit;
+  background:rgba(255,255,255,.07);transition:.2s;flex:1 1 auto;min-width:0
+}
+.btn:active{transform:scale(.97)}
+.btn.gold{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2a1d00;border-color:transparent;
+  box-shadow:0 8px 24px rgba(245,196,81,.3)
+}
+.btn.blue{
+  background:linear-gradient(135deg,var(--blue),var(--blue2));color:#021226;border-color:transparent;
+  box-shadow:0 8px 24px rgba(56,189,248,.28)
+}
+.btn.danger{color:#ff8b9a;border-color:rgba(255,100,120,.4)}
+.msg{margin-top:10px;font-size:13px;color:#ff9aa8;min-height:16px}
+.empty{text-align:center;padding:30px 16px;color:var(--muted);line-height:1.6}
+.empty .big{font-size:42px;margin-bottom:8px}
+
+/* hero */
+.hero{padding:18px 12px}
+.hero-name{text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px;letter-spacing:1px}
+.hero-name b{color:var(--gold2);font-size:15px}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.unit{
+  text-align:center;padding:12px 4px;border-radius:16px;background:rgba(0,0,0,.3);
+  border:1px solid rgba(255,255,255,.08);min-width:0
+}
+.unit .v{
+  font-size:clamp(26px,8.5vw,40px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;
+  background:linear-gradient(180deg,#fff,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent
+}
+.unit:nth-child(-n+3) .v{background:linear-gradient(180deg,#fff7dc,var(--gold));-webkit-background-clip:text;background-clip:text}
+.unit .l{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+/* stats */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:14px 12px}
+.card .ic{font-size:20px;margin-bottom:4px}
+.card .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.card .v{
+  font-size:clamp(15px,4.8vw,22px);font-weight:800;margin-top:4px;word-break:break-word;
+  font-variant-numeric:tabular-nums;color:var(--text)
+}
+.card .v.gold{color:var(--gold2)}
+.card .v.blue{color:var(--blue)}
+.card .n{font-size:11px;color:var(--muted);margin-top:3px}
+.card.wide{grid-column:1/-1}
+.bar{height:16px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);overflow:hidden;margin:10px 0 6px}
+.bar i{
+  display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--blue),var(--gold));box-shadow:0 0 16px rgba(56,189,248,.6)
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mini{background:rgba(0,0,0,.28);border-radius:14px;padding:10px;border:1px solid rgba(255,255,255,.07);min-width:0}
+.mini .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.mini .v{font-size:13px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--gold2)}
+
+/* planets */
+.planets{display:grid;grid-template-columns:1fr;gap:10px}
+.planet{padding:14px;display:flex;gap:12px;align-items:center}
+.orb{
+  width:46px;height:46px;border-radius:50%;flex:none;position:relative;
+  box-shadow:inset -8px -8px 14px rgba(0,0,0,.55),0 0 18px rgba(255,255,255,.12)
+}
+.orb.ring::after{
+  content:"";position:absolute;left:-10px;right:-10px;top:50%;height:14px;margin-top:-7px;
+  border:2px solid rgba(253,230,138,.75);border-radius:50%;transform:rotate(-18deg)
+}
+.pinfo{min-width:0;flex:1}
+.pname{font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pname span{font-size:11px;color:var(--muted);font-weight:500}
+.page{font-size:20px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums;margin-top:2px}
+.page small{font-size:11px;color:var(--muted);font-weight:500}
+.pnext{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+.pnext b{color:var(--gold2);font-weight:600}
+
+/* milestones */
+.ms{display:flex;flex-direction:column;gap:8px}
+.mrow{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.mrow .t{font-weight:800;font-size:15px}
+.mrow .d{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.mrow .r{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;flex:none;max-width:48%}
+.badge{
+  display:inline-block;font-size:10px;padding:3px 8px;border-radius:999px;letter-spacing:1px;
+  text-transform:uppercase;font-weight:700;margin-bottom:3px
+}
+.badge.past{background:rgba(255,255,255,.1);color:var(--muted)}
+.badge.fut{background:rgba(56,189,248,.18);color:var(--blue)}
+.badge.next{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2a1d00}
+.mrow.next{border-color:rgba(245,196,81,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 22px rgba(245,196,81,.2),0 18px 50px rgba(0,0,0,.55)}
+.mrow .cd{color:var(--text);font-weight:700}
+.grp{font-size:11px;color:var(--blue);letter-spacing:2px;text-transform:uppercase;margin:8px 4px 0}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
+footer b{color:var(--gold)}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;z-index:10;
+  padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;max-width:92vw;text-align:center;
+  background:rgba(20,24,40,.9);border:1px solid var(--glass-b);color:var(--text);transition:.3s;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+
+@media (min-width:600px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .planets{grid-template-columns:1fr 1fr}
+  .btn{flex:0 1 auto}
+  .form{grid-template-columns:2fr 1.3fr 1fr}
+  .field.full{grid-column:auto}
+  .units{grid-template-columns:repeat(6,1fr)}
+}
+@media (max-width:360px){
+  .wrap{padding:10px 8px 34px}
+  .pad{padding:12px 10px}
+  .mrow{flex-direction:column;align-items:flex-start}
+  .mrow .r{text-align:left;max-width:100%}
+  .btn{font-size:13px;padding:11px 10px}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <header>
+    <div class="logo">𝕏ℂ𝕆ℝ𝕋𝔼𝕏 LifeClock</div>
+    <div class="sub">космический счётчик жизни · <b>Vinget</b></div>
+  </header>
+
+  <!-- 1. Профили и ввод -->
+  <section>
+    <h2>Профиль</h2>
+    <div class="glass pad">
+      <div class="chips" id="chips"></div>
+      <div class="form">
+        <div class="field full"><label for="pName">Имя профиля</label><input id="pName" type="text" maxlength="20" placeholder="Я, Мама, Друг…" autocomplete="off"></div>
+        <div class="field"><label for="pDate">Дата рождения</label><input id="pDate" type="date" min="1900-01-01"></div>
+        <div class="field"><label for="pTime">Время рождения</label><input id="pTime" type="time" value="12:00"></div>
+      </div>
+      <div class="btns">
+        <button class="btn gold" id="btnSave">💾 Сохранить</button>
+        <button class="btn danger" id="btnDel">🗑 Удалить</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </section>
+
+  <div id="empty" class="glass empty hidden" style="margin-top:14px">
+    <div class="big">🪐</div>
+    Укажите дату рождения и нажмите «Сохранить» —<br>часы Вселенной начнут отсчёт вашей жизни.
+  </div>
+
+  <div id="dash" class="hidden">
+    <!-- 2. Живой таймер -->
+    <section>
+      <h2>Живое время</h2>
+      <div class="glass hero">
+        <div class="hero-name">Возраст · <b id="hName">—</b></div>
+        <div class="units" id="units"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Статистика с рождения</h2>
+      <div class="grid" id="stats"></div>
+      <div class="glass card wide" style="margin-top:10px">
+        <div class="k" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">📅 Прогресс <span id="yy"></span> года</div>
+        <div class="v" id="yPct" style="font-size:clamp(24px,8vw,34px);font-weight:800;color:var(--gold2);margin-top:4px;font-variant-numeric:tabular-nums">0%</div>
+        <div class="bar"><i id="yBar"></i></div>
+        <div class="two">
+          <div class="mini"><div class="k">До Нового года</div><div class="v" id="cdNY">—</div></div>
+          <div class="mini"><div class="k">До дня рождения</div><div class="v" id="cdBD">—</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Планеты -->
+    <section>
+      <h2>Астрономический паспорт</h2>
+      <div class="planets" id="planets"></div>
+    </section>
+
+    <!-- 4. Юбилеи -->
+    <section>
+      <h2>Необычные юбилеи</h2>
+      <div class="ms" id="ms"></div>
+    </section>
+
+    <!-- 5. Сертификат -->
+    <section>
+      <h2>Космический паспорт</h2>
+      <div class="glass pad">
+        <div class="btns" style="margin-top:0">
+          <button class="btn blue" id="btnPng">🖼️ Скачать космический паспорт (.png)</button>
+          <button class="btn" id="btnCopy">📋 Скопировать сводку текстом</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 LifeClock · <b>Vinget</b><br>Все данные хранятся только в вашем браузере.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var KEY='xcortex_lifeclock_v1';
+var MAX_PROFILES=3;
+var HEART_PER_MIN=72, BREATH_PER_MIN=16, EARTH_KMS=29.78;
+var PLANETS=[
+  {n:'Меркурий',d:87.969,c:['#e7e5e4','#78716c']},
+  {n:'Венера',d:224.701,c:['#fde68a','#b45309']},
+  {n:'Земля',d:365.25,c:['#7dd3fc','#1d4ed8']},
+  {n:'Марс',d:686.98,c:['#fdba74','#991b1b']},
+  {n:'Юпитер',d:4332.59,c:['#fde7c4','#92400e']},
+  {n:'Сатурн',d:10759.22,c:['#fef3c7','#a16207'],ring:true},
+  {n:'Уран',d:30688.5,c:['#a5f3fc','#0e7490']},
+  {n:'Нептун',d:60182,c:['#93c5fd','#3730a3']}
+];
+var MILESTONES=[
+  {g:'Дни жизни',u:864e5,list:[4000,5000,6000,10000,15000,20000],name:function(n){return fmt(n)+' дней'}},
+  {g:'Часы жизни',u:36e5,list:[100000,250000,500000],name:function(n){return fmt(n)+' часов'}},
+  {g:'Секунды жизни',u:1e3,list:[5e8,1e9,1.5e9],name:function(n){return n===1e9?'1 000 000 000 секунд (миллиард!)':fmt(n)+' секунд'}}
+];
+var MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fmt(n,dec){
+  dec=dec||0;
+  try{return n.toLocaleString('ru-RU',{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+  catch(e){return n.toFixed(dec)}
+}
+function pad2(n){return (n<10?'0':'')+n}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function plural(n,a,b,c){
+  n=Math.abs(n)%100;var m=n%10;
+  if(n>10&&n<20)return c;
+  if(m>1&&m<5)return b;
+  if(m===1)return a;
+  return c;
+}
+function fmtDate(d){return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+', '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
+
+/* ---------- storage ---------- */
+function load(){
+  try{
+    var r=JSON.parse(localStorage.getItem(KEY));
+    if(r&&Array.isArray(r.profiles)&&r.profiles.length){
+      if(!r.profiles.some(function(p){return p.id===r.active}))r.active=r.profiles[0].id;
+      return r;
+    }
+  }catch(e){}
+  var id=uid();
+  return {profiles:[{id:id,name:'Я',date:'',time:'12:00'}],active:id};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=load();
+
+function activeProfile(){
+  for(var i=0;i<S.profiles.length;i++)if(S.profiles[i].id===S.active)return S.profiles[i];
+  return S.profiles[0];
+}
+function birthOf(p){
+  if(!p||!p.date)return null;
+  var a=p.date.split('-').map(Number),t=(p.time||'12:00').split(':').map(Number);
+  if(a.length<3||isNaN(a[0]))return null;
+  var d=new Date(a[0],a[1]-1,a[2],t[0]||0,t[1]||0,0,0);
+  return isNaN(d.getTime())?null:d;
+}
+
+/* ---------- UI: profiles ---------- */
+var toastT;
+function toast(t){
+  var el=$('toast');el.textContent=t;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},2200);
+}
+function renderChips(){
+  var h='';
+  S.profiles.forEach(function(p){
+    h+='<button class="chip'+(p.id===S.active?' active':'')+'" data-id="'+p.id+'">'+esc(p.name||'Без имени')+'</button>';
+  });
+  if(S.profiles.length<MAX_PROFILES)h+='<button class="chip add" id="chipAdd">＋ Профиль</button>';
+  $('chips').innerHTML=h;
+}
+function fillForm(){
+  var p=activeProfile();
+  $('pName').value=p.name||'';
+  $('pDate').value=p.date||'';
+  $('pTime').value=p.time||'12:00';
+  $('msg').textContent='';
+}
+function setMax(){
+  var n=new Date();
+  $('pDate').max=n.getFullYear()+'-'+pad2(n.getMonth()+1)+'-'+pad2(n.getDate());
+}
+$('chips').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.id==='chipAdd'){
+    if(S.profiles.length>=MAX_PROFILES)return;
+    var names=['Я','Мама','Друг','Папа'];
+    var used=S.profiles.map(function(p){return p.name});
+    var nm=names.filter(function(x){return used.indexOf(x)<0})[0]||('Профиль '+(S.profiles.length+1));
+    var p={id:uid(),name:nm,date:'',time:'12:00'};
+    S.profiles.push(p);S.active=p.id;
+  }else if(b.dataset.id){S.active=b.dataset.id}
+  save();renderChips();fillForm();update();
+});
+$('btnSave').addEventListener('click',function(){
+  var p=activeProfile();
+  var name=$('pName').value.trim()||'Без имени';
+  var date=$('pDate').value;
+  var time=$('pTime').value||'12:00';
+  var msg=$('msg');
+  if(!date){msg.textContent='Выберите дату рождения.';return}
+  var tmp={date:date,time:time},b=birthOf(tmp);
+  if(!b){msg.textContent='Некорректная дата.';return}
+  if(b.getTime()>Date.now()){msg.textContent='Дата рождения не может быть в будущем.';return}
+  if(b.getFullYear()<1900){msg.textContent='Слишком давняя дата (с 1900 года).';return}
+  p.name=name;p.date=date;p.time=time;
+  save();renderChips();msg.textContent='';update();toast('✅ Профиль сохранён');
+});
+$('btnDel').addEventListener('click',function(){
+  if(S.profiles.length<=1){
+    var p=activeProfile();p.date='';p.time='12:00';
+    save();fillForm();update();toast('Данные профиля очищены');return;
+  }
+  if(!confirm('Удалить профиль «'+(activeProfile().name||'')+'»?'))return;
+  S.profiles=S.profiles.filter(function(p){return p.id!==S.active});
+  S.active=S.profiles[0].id;
+  save();renderChips();fillForm();update();toast('Профиль удалён');
+});
+
+/* ---------- calculations ---------- */
+function calAge(b,n){
+  var y=n.getFullYear()-b.getFullYear(),
+      m=n.getMonth()-b.getMonth(),
+      d=n.getDate()-b.getDate(),
+      h=n.getHours()-b.getHours(),
+      mi=n.getMinutes()-b.getMinutes(),
+      s=n.getSeconds()-b.getSeconds();
+  if(s<0){s+=60;mi--}
+  if(mi<0){mi+=60;h--}
+  if(h<0){h+=24;d--}
+  if(d<0){d+=new Date(n.getFullYear(),n.getMonth(),0).getDate();m--}
+  if(m<0){m+=12;y--}
+  return {y:y,m:m,d:d,h:h,mi:mi,s:s};
+}
+function nextBirthday(b,n){
+  var y=n.getFullYear();
+  var c=new Date(y,b.getMonth(),b.getDate(),b.getHours(),b.getMinutes(),0,0);
+  if(c.getTime()<=n.getTime())c=new Date(y+1,b.getMonth(),b.getDate(),b.getHours(),b.getMinutes(),0,0);
+  return c;
+}
+function cd(ms){
+  if(ms<0)ms=0;
+  var s=Math.floor(ms/1000),d=Math.floor(s/86400);s-=d*86400;
+  var h=Math.floor(s/3600);s-=h*3600;
+  var m=Math.floor(s/60);s-=m*60;
+  return d+' д '+pad2(h)+':'+pad2(m)+':'+pad2(s);
+}
+function agoText(ms){
+  var d=Math.floor(ms/864e5),y=Math.floor(d/365.25),r=Math.floor(d-y*365.25);
+  if(y>0)return y+' '+plural(y,'год','года','лет')+' '+r+' дн. назад';
+  return d+' дн. назад';
+}
+function agoParts(ms){return agoText(ms)}
+function compute(b,n){
+  var diff=n.getTime()-b.getTime();
+  var secs=Math.floor(diff/1000);
+  var days=diff/864e5;
+  return {
+    diff:diff,secs:secs,days:days,
+    daysInt:Math.floor(days),
+    heart:secs/60*HEART_PER_MIN,
+    breath:secs/60*BREATH_PER_MIN,
+    orbit:diff/1000*EARTH_KMS/1e6,
+    age:calAge(b,n)
+  };
+}
+function yearInfo(n){
+  var y=n.getFullYear(),a=new Date(y,0,1),z=new Date(y+1,0,1);
+  return {y:y,pct:(n-a)/(z-a)*100,left:z-n};
+}
+function milestonesFor(b,n){
+  var out=[];
+  MILESTONES.forEach(function(g){
+    g.list.forEach(function(v){
+      var d=new Date(b.getTime()+v*g.u);
+      out.push({g:g.g,title:g.name(v),date:d,ms:d.getTime()-n.getTime(),val:v,unit:g.u});
+    });
+  });
+  var first=null;
+  out.forEach(function(o){if(o.ms>0&&(first===null||o.ms<first.ms))first=o});
+  out.forEach(function(o){o.next=(o===first)});
+  return out;
+}
+function planetInfo(b,n,p){
+  var days=(n-b)/864e5,age=days/p.d,k=Math.floor(age)+1;
+  var nd=new Date(b.getTime()+k*p.d*864e5);
+  return {age:age,full:Math.floor(age),k:k,date:nd,left:nd-n};
+}
+
+/* ---------- render ---------- */
+var UNITS=[['y','Лет'],['m','Месяцев'],['d','Дней'],['h','Часов'],['mi','Минут'],['s','Секунд']];
+var unitsBuilt=false;
+function buildUnits(){
+  var h='';
+  UNITS.forEach(function(u){h+='<div class="unit"><div class="v" id="u_'+u[0]+'">0</div><div class="l">'+u[1]+'</div></div>'});
+  $('units').innerHTML=h;unitsBuilt=true;
+}
+function renderStats(c){
+  var cards=[
+    ['📆','Всего прожито дней',fmt(c.daysInt),'gold','полных суток'],
+    ['⏱️','Всего прожито секунд',fmt(c.secs),'blue','живой счётчик'],
+    ['❤️','Ударов сердца',fmt(Math.floor(c.heart)),'gold','≈ '+HEART_PER_MIN+' уд/мин'],
+    ['🌬️','Вдохов',fmt(Math.floor(c.breath)),'blue','≈ '+BREATH_PER_MIN+' в мин'],
+    ['🌍','Путь вокруг Солнца',fmt(c.orbit,3)+' млн км','gold','Земля летит '+EARTH_KMS+' км/с']
+  ];
+  var h='';
+  cards.forEach(function(k,i){
+    h+='<div class="glass card'+(i===4?' wide':'')+'"><div class="ic">'+k[0]+'</div><div class="k">'+k[1]+'</div><div class="v '+k[3]+'">'+k[2]+'</div><div class="n">'+k[4]+'</div></div>';
+  });
+  $('stats').innerHTML=h;
+}
+function renderPlanets(b,n){
+  var h='';
+  PLANETS.forEach(function(p){
+    var i=planetInfo(b,n,p);
+    var orb='background:radial-gradient(circle at 30% 28%,'+p.c[0]+','+p.c[1]+' 75%)';
+    h+='<div class="glass planet"><div class="orb'+(p.ring?' ring':'')+'" style="'+orb+'"></div>'+
+      '<div class="pinfo"><div class="pname">'+p.n+'<span>год = '+fmt(p.d,p.d<1000?2:1)+' сут.</span></div>'+
+      '<div class="page">'+fmt(i.age,6)+' <small>лет</small></div>'+
+      '<div class="pnext">Следующий ДР ('+(i.k)+'-й): <b>'+fmtDate(i.date)+'</b><br>через '+cd(i.left)+'</div></div></div>';
+  });
+  $('planets').innerHTML=h;
+}
+function renderMilestones(b,n){
+  var list=milestonesFor(b,n),h='',last='';
+  list.forEach(function(o){
+    if(o.g!==last){h+='<div class="grp">'+o.g+'</div>';last=o.g}
+    var past=o.ms<=0;
+    var badge=past?'<span class="badge past">прошёл</span>':(o.next?'<span class="badge next">ближайший</span>':'<span class="badge fut">впереди</span>');
+    var right=past?agoText(-o.ms):'через <span class="cd">'+cd(o.ms)+'</span>';
+    h+='<div class="glass mrow'+(o.next?' next':'')+'"><div><div class="t">'+esc(o.title)+'</div><div class="d">'+fmtDate(o.date)+'</div></div><div class="r">'+badge+'<br>'+right+'</div></div>';
+  });
+  $('ms').innerHTML=h;
+}
+
+var currentB=null;
+function update(){
+  var p=activeProfile(),b=birthOf(p),n=new Date();
+  var empty=$('empty'),dash=$('dash');
+  if(!b||b.getTime()>n.getTime()){
+    currentB=null;empty.classList.remove('hidden');dash.classList.add('hidden');return;
+  }
+  currentB=b;
+  empty.classList.add('hidden');dash.classList.remove('hidden');
+  if(!unitsBuilt)buildUnits();
+  var c=compute(b,n);
+  $('hName').textContent=p.name||'—';
+  UNITS.forEach(function(u){
+    var v=c.age[u[0]];$('u_'+u[0]).textContent=(u[0]==='y'||u[0]==='m'||u[0]==='d')?v:pad2(v);
+  });
+  renderStats(c);
+  var yi=yearInfo(n);
+  $('yy').textContent=yi.y;
+  $('yPct').textContent=yi.pct.toFixed(5)+'%';
+  $('yBar').style.width=yi.pct+'%';
+  $('cdNY').textContent=cd(yi.left);
+  $('cdBD').textContent=cd(nextBirthday(b,n)-n);
+  renderPlanets(b,n);
+  renderMilestones(b,n);
+}
+
+/* ---------- summary text ---------- */
+function summary(){
+  var p=activeProfile(),b=currentB;if(!b)return '';
+  var n=new Date(),c=compute(b,n),a=c.age;
+  var L=[];
+  L.push('✨ 𝕏ℂ𝕆ℝ𝕋𝔼𝕏 LifeClock — космический паспорт');
+  L.push('👤 '+(p.name||'—')+' · родился(ась): '+fmtDate(b));
+  L.push('');
+  L.push('🕰 Возраст: '+a.y+' '+plural(a.y,'год','года','лет')+', '+a.m+' мес., '+a.d+' дн., '+pad2(a.h)+':'+pad2(a.mi)+':'+pad2(a.s));
+  L.push('📆 Прожито дней: '+fmt(c.daysInt));
+  L.push('⏱ Прожито секунд: '+fmt(c.secs));
+  L.push('❤️ Ударов сердца: ≈ '+fmt(Math.floor(c.heart)));
+  L.push('🌬 Вдохов: ≈ '+fmt(Math.floor(c.breath)));
+  L.push('🌍 Путь вокруг Солнца: '+fmt(c.orbit,3)+' млн км');
+  L.push('');
+  L.push('🪐 Возраст на планетах:');
+  PLANETS.forEach(function(pl){
+    var i=planetInfo(b,n,pl);
+    L.push('• '+pl.n+': '+fmt(i.age,2)+' · след. ДР '+fmtDate(i.date).split(',')[0]);
+  });
+  var ms=milestonesFor(b,n).filter(function(o){return o.next})[0];
+  if(ms){L.push('');L.push('🎯 Ближайший юбилей: '+ms.title+' — '+fmtDate(ms.date))}
+  L.push('');L.push('Vinget · LifeClock');
+  return L.join('\n');
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(t);
+  }
+  return new Promise(function(res,rej){
+    try{
+      var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      var ok=document.execCommand('copy');document.body.removeChild(ta);
+      ok?res():rej();
+    }catch(e){rej(e)}
+  });
+}
+$('btnCopy').addEventListener('click',function(){
+  var t=summary();if(!t)return;
+  copyText(t).then(function(){toast('📋 Сводка скопирована')},function(){
+    window.prompt('Скопируйте текст вручную:',t);
+  });
+});
+
+/* ---------- canvas certificate ---------- */
+function rr(c,x,y,w,h,r){
+  c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
+function fitText(c,t,maxW,size,weight){
+  var s=size;
+  do{c.font=weight+' '+s+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';s-=2}
+  while(c.measureText(t).width>maxW&&s>14);
+}
+function drawCert(){
+  var W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var c=cv.getContext('2d');
+  var p=activeProfile(),b=currentB,n=new Date(),k=compute(b,n),a=k.age;
+  // background
+  var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#04050c');g.addColorStop(.5,'#0a0d1f');g.addColorStop(1,'#050813');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var rg=c.createRadialGradient(150,100,0,150,100,700);rg.addColorStop(0,'rgba(56,189,248,.28)');rg.addColorStop(1,'rgba(56,189,248,0)');
+  c.fillStyle=rg;c.fillRect(0,0,W,H);
+  rg=c.createRadialGradient(W-80,300,0,W-80,300,650);rg.addColorStop(0,'rgba(245,196,81,.22)');rg.addColorStop(1,'rgba(245,196,81,0)');
+  c.fillStyle=rg;c.fillRect(0,0,W,H);
+  rg=c.createRadialGradient(W/2,H+40,0,W/2,H+40,800);rg.addColorStop(0,'rgba(79,139,255,.25)');rg.addColorStop(1,'rgba(79,139,255,0)');
+  c.fillStyle=rg;c.fillRect(0,0,W,H);
+  // stars
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  for(var i=0;i<220;i++){
+    c.globalAlpha=.25+rnd()*.7;c.fillStyle=rnd()>.8?'#ffdf8a':'#ffffff';
+    c.beginPath();c.arc(rnd()*W,rnd()*H,rnd()*1.8+.3,0,7);c.fill();
+  }
+  c.globalAlpha=1;
+  // glass panel
+  var X=50,Y=50,PW=W-100,PH=H-100;
+  rr(c,X,Y,PW,PH,56);
+  var pg=c.createLinearGradient(X,Y,X+PW,Y+PH);pg.addColorStop(0,'rgba(255,255,255,.14)');pg.addColorStop(1,'rgba(255,255,255,.04)');
+  c.fillStyle=pg;c.fill();
+  c.lineWidth=2;
+  var bg=c.createLinearGradient(X,Y,X+PW,Y+PH);bg.addColorStop(0,'rgba(255,223,138,.8)');bg.addColorStop(.5,'rgba(255,255,255,.18)');bg.addColorStop(1,'rgba(56,189,248,.8)');
+  c.strokeStyle=bg;c.stroke();
+  c.textAlign='center';c.textBaseline='alphabetic';
+  // title
+  var tg=c.createLinearGradient(200,0,880,0);tg.addColorStop(0,'#ffdf8a');tg.addColorStop(.5,'#f5c451');tg.addColorStop(1,'#38bdf8');
+  c.fillStyle=tg;fitText(c,'𝕏ℂ𝕆ℝ𝕋𝔼𝕏 LifeClock',PW-120,72,800);c.fillText('𝕏ℂ𝕆ℝ𝕋𝔼𝕏 LifeClock',W/2,150);
+  c.fillStyle='#9aa4c2';c.font='600 26px -apple-system,"Segoe UI",Arial,sans-serif';
+  c.fillText('КОСМИЧЕСКИЙ ПАСПОРТ  ·  VINGET',W/2,195);
+  // name
+  c.fillStyle='#ffffff';fitText(c,p.name||'—',PW-140,70,800);c.fillText(p.name||'—',W/2,290);
+  c.fillStyle='#9aa4c2';c.font='500 26px -apple-system,"Segoe UI",Arial,sans-serif';
+  c.fillText('родился(ась) '+fmtDate(b),W/2,335);
+  // age block
+  rr(c,90,370,W-180,170,36);c.fillStyle='rgba(0,0,0,.35)';c.fill();c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;c.stroke();
+  var ag=c.createLinearGradient(0,400,0,520);ag.addColorStop(0,'#ffffff');ag.addColorStop(1,'#38bdf8');
+  c.fillStyle=ag;
+  var at=a.y+' '+plural(a.y,'год','года','лет')+' '+a.m+' мес. '+a.d+' дн.';
+  fitText(c,at,W-240,66,800);c.fillText(at,W/2,462);
+  c.fillStyle='#f5c451';c.font='700 38px -apple-system,"Segoe UI",Arial,sans-serif';
+  c.fillText(pad2(a.h)+':'+pad2(a.mi)+':'+pad2(a.s),W/2,516);
+  // stat rows
+  var rows=[
+    ['📆 Прожито дней',fmt(k.daysInt)],
+    ['⏱ Прожито секунд',fmt(k.secs)],
+    ['❤️ Ударов сердца',fmt(Math.floor(k.heart))],
+    ['🌬 Вдохов',fmt(Math.floor(k.breath))],
+    ['🌍 Путь вокруг Солнца',fmt(k.orbit,3)+' млн км']
+  ];
+  var y=590;
+  rows.forEach(function(r,i){
+    rr(c,90,y,W-180,74,24);c.fillStyle='rgba(255,255,255,.06)';c.fill();
+    c.textAlign='left';c.fillStyle='#9aa4c2';c.font='600 28px -apple-system,"Segoe UI",Arial,sans-serif';c.fillText(r[0],120,y+48);
+    c.textAlign='right';c.fillStyle=i%2?'#38bdf8':'#ffdf8a';
+    c.font='800 32px -apple-system,"Segoe UI",Arial,sans-serif';c.fillText(r[1],W-120,y+49);
+    y+=88;
+  });
+  // planets
+  c.textAlign='center';c.fillStyle='#f5c451';c.font='700 26px -apple-system,"Segoe UI",Arial,sans-serif';
+  c.fillText('ВОЗРАСТ НА ПЛАНЕТАХ',W/2,y+40);
+  var gx=90,gy=y+70,cw=(W-180-3*14)/4;
+  PLANETS.forEach(function(pl,i){
+    var col=i%4,row=Math.floor(i/4),px=gx+col*(cw+14),py=gy+row*130;
+    rr(c,px,py,cw,116,22);c.fillStyle='rgba(0,0,0,.33)';c.fill();c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=1.2;c.stroke();
+    var og=c.createRadialGradient(px+30,py+34,2,px+36,py+40,22);og.addColorStop(0,pl.c[0]);og.addColorStop(1,pl.c[1]);
+    c.fillStyle=og;c.beginPath();c.arc(px+cw/2,py+32,16,0,7);c.fill();
+    c.textAlign='center';c.fillStyle='#9aa4c2';c.font='600 20px -apple-system,"Segoe UI",Arial,sans-serif';c.fillText(pl.n,px+cw/2,py+74);
+    c.fillStyle='#ffffff';c.font='800 26px -apple-system,"Segoe UI",Arial,sans-serif';
+    c.fillText(fmt((k.days/pl.d),2),px+cw/2,py+104);
+  });
+  // next milestone
+  var ms=milestonesFor(b,n).filter(function(o){return o.next})[0];
+  if(ms){
+    c.textAlign='center';c.fillStyle='#38bdf8';c.font='700 24px -apple-system,"Segoe UI",Arial,sans-serif';
+    c.fillText('🎯 БЛИЖАЙШИЙ ЮБИЛЕЙ',W/2,gy+290);
+    c.fillStyle='#ffdf8a';fitText(c,ms.title,W-200,38,800);c.fillText(ms.title,W/2,gy+336);
+    c.fillStyle='#9aa4c2';c.font='500 26px -apple-system,"Segoe UI",Arial,sans-serif';c.fillText(fmtDate(ms.date),W/2,gy+374);
+  }
+  // footer
+  c.fillStyle='#6b7599';c.font='500 22px -apple-system,"Segoe UI",Arial,sans-serif';c.textAlign='center';
+  c.fillText('Сформировано '+fmtDate(n)+'  ·  Vinget',W/2,H-80);
+  return cv;
+}
+$('btnPng').addEventListener('click',function(){
+  if(!currentB)return;
+  try{
+    var cv=drawCert(),name='lifeclock-'+((activeProfile().name||'passport').replace(/[^\wа-яё-]+/gi,'_'))+'.png';
+    var done=function(url,revoke){
+      var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+      if(revoke)setTimeout(function(){URL.revokeObjectURL(url)},3000);
+      toast('🖼️ Паспорт сохранён');
+    };
+    if(cv.toBlob){cv.toBlob(function(bl){bl?done(URL.createObjectURL(bl),true):done(cv.toDataURL('image/png'))},'image/png')}
+    else done(cv.toDataURL('image/png'));
+  }catch(e){toast('Не удалось создать изображение')}
+});
+
+/* ---------- starfield ---------- */
+(function(){
+  var cv=$('stars'),c=cv.getContext('2d'),st=[],w=0,h=0;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    w=window.innerWidth;h=window.innerHeight;cv.width=w*dpr;cv.height=h*dpr;c.setTransform(dpr,0,0,dpr,0,0);
+    st=[];var cnt=Math.floor(w*h/7000);
+    for(var i=0;i<cnt;i++)st.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:Math.random()*.02+.005,g:Math.random()>.85});
+  }
+  function draw(){
+    c.clearRect(0,0,w,h);
+    for(var i=0;i<st.length;i++){
+      var s=st[i];s.p+=s.s;
+      c.globalAlpha=.3+.6*Math.abs(Math.sin(s.p));
+      c.fillStyle=s.g?'#ffdf8a':'#cfe3ff';
+      c.beginPath();c.arc(s.x,s.y,s.r,0,7);c.fill();
+    }
+    c.globalAlpha=1;
+    if(!reduce)requestAnimationFrame(draw);
+  }
+  size();draw();
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();if(reduce)draw()},150)});
+})();
+
+/* ---------- start ---------- */
+setMax();renderChips();fillForm();update();
+setInterval(update,1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){setMax();update()}});
+})();
+</script>
+</body>
+</html>
